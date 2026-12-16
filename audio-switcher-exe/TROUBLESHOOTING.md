@@ -18,6 +18,14 @@ If that's what you're hitting, your options are:
 - Build/test on a machine or VM where Smart App Control isn't in enforcing mode.
 - Sign the exe (see `SIGNTOOL_KEY_ARGS` in [`sign_target.cmake`](sign_target.cmake)) - unsigned builds will keep hitting this on any machine with Smart App Control enabled.
 
+## Picked icons or colors are gone after restarting Stream Deck
+
+Stream Deck keeps the plugin's global settings (device icons and colors, custom icons, "Show help text") in Windows' Credential Manager, and sometimes can't read them back - its log (`%APPDATA%\Elgato\StreamDeck\logs\StreamDeck.log`) then says "Failed to parse account settings from credentials". Stream Deck keeps them in two parts - a key in Credential Manager (`com.dannaberhardt.audiodeviceswitcher/com.dannaberhardt.audiodeviceswitcher`) and the encrypted settings in the registry (`HKCU\Software\Elgato Systems GmbH\StreamDeck`, value `com.dannaberhardt.audiodeviceswitchercom.dannaberhardt.audiodeviceswitcher`) - and once the two stop matching, it can't read them again. To start over, quit Stream Deck, delete both (`cmdkey /delete:com.dannaberhardt.audiodeviceswitcher/com.dannaberhardt.audiodeviceswitcher` and the registry value), start it again and pick the icons anew.
+
+## A key doesn't show its Key title
+
+Stream Deck's own Title field (at the top of the settings) takes precedence over the plugin's Key title - even when all it holds is an empty line. Click into it, select everything (Ctrl+A) and delete it.
+
 ## Devices are listed multiple times in the properties page
 
 The plugin will remember the exact Windows device that it was configured with, and this will always appear in the list. The same physical device may sometimes be considered a different device by Windows, e.g. if plugged into a different USB port. In this case, the list will show both the original device (even if not currently present), and all currently present devices, which may appear twice.

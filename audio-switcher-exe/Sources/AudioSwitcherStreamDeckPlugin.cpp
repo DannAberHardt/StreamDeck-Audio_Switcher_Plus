@@ -811,6 +811,39 @@ std::string DialDeviceName(
   return FuzzifyInterface(name.empty() ? device.displayName : name);
 }
 
+// A key's title for one of its devices: the title typed in for it, with
+// {name} (the device name, such as "Realtek Audio"), {type} (the device type,
+// such as "Speakers") and {device} (both, as Windows lists it) filled in from
+// the device - each without the "2- " Windows puts in front of a renumbered
+// device - and \n starting a new line.
+std::string KeyTitle(const DeviceEntry& entry) {
+  const auto& device = entry.device;
+  const std::pair<std::string_view, std::string> placeholders[] {
+    {"{name}",
+     FuzzifyInterface(
+       device.interfaceName.empty() ? device.displayName
+                                    : device.interfaceName)},
+    {"{type}", FuzzifyInterface(device.endpointName)},
+    {"{device}", FuzzifyInterface(device.displayName)},
+    {"\\n", "\n"},
+  };
+  std::string title;
+  const std::string_view text {entry.title};
+  for (size_t i = 0; i < text.size();) {
+    const auto placeholder
+      = std::ranges::find_if(placeholders, [&](const auto& candidate) {
+          return text.substr(i).starts_with(candidate.first);
+        });
+    if (placeholder == std::end(placeholders)) {
+      title += text[i++];
+      continue;
+    }
+    title += placeholder->second;
+    i += placeholder->first.size();
+  }
+  return title;
+}
+
 // How long picking a device on a dial's touchscreen lasts without a turn or a
 // tap before it goes back to the volume, switching nothing.
 constexpr auto SELECT_TIMEOUT = std::chrono::seconds(10);
@@ -1318,6 +1351,17 @@ void AudioSwitcherStreamDeckPlugin::DrawKey(const std::string& context) {
   // Off background - if it has one.
   const auto& background
     = active >= 0 ? choice.background : settings.offBackground;
+
+  // The title of the device it shows, if one's typed in for it (see
+  // KeyTitle()). Only a change is sent, and none at all until a device has
+  // one, so a key without titles never touches its title. Stream Deck shows a
+  // title typed into its own Title field instead, if there is one.
+  const auto title = KeyTitle(entry);
+  if (button.title ? *button.title != title : !title.empty()) {
+    button.title = title;
+    mConnectionManager->SetTitle(
+      title, context, kESDSDKTarget_HardwareAndSoftware);
+  }
 
   // Each device change notifies more than once, so only a change is sent.
   auto drawn = std::format("{}|{}|{}|{}", iconID, color, dim, background);

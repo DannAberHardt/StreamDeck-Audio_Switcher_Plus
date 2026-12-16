@@ -35,6 +35,7 @@ The packaging step prints `Version: X.Y.Z.0`. Check it shows the new version. If
   powershell -ExecutionPolicy Bypass -File install.ps1
   ```
 
+- Check the older plugins' keys were moved over: `install.ps1` prints each key it moved (none, once they all have been).
 - Try what changed, then a quick pass over the rest: the Switch Audio Device key (one, two and three devices; Output, Input and Both), the Sound Control Panel and Sound Settings keys, and on a Stream Deck + the volume dial (turn, press, tap to pick a device).
 
 ## 6. Commit, push and tag

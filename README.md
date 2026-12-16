@@ -30,6 +30,15 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 [`build-all.ps1`](build-all.ps1) builds the plugin into `com.dannaberhardt.audiodeviceswitcher.sdPlugin\` at the repo root (add `-Package` to also pack it into `dist\` as a `.streamDeckPlugin`). It never touches Stream Deck, which keeps running throughout. [`install.ps1`](install.ps1) then quits Stream Deck just long enough to copy the build into its Plugins folder, and starts it again - even if the copy fails. See [the exe README](audio-switcher-exe/README.md#building-from-source) for building by hand.
 
+## Moving keys over from Audio Switcher and Audio Switcher Plus
+
+While Stream Deck is closed, `install.ps1` also runs [`migrate-profiles.ps1`](migrate-profiles.ps1), which moves keys made with Fred Emmott's Audio Switcher or Morgan Scruggs' Audio Switcher Plus (exe, Node or demo) over to this plugin, keeping their devices and settings - a Set or Toggle key becomes a "Switch Audio Device" key with its devices. It backs up each Stream Deck profile it changes into `profile-backups\` first, and running it again changes nothing. Device icons and custom icons that Audio Switcher Plus kept in its global settings aren't moved. To see what it would move without changing anything, or to skip it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File migrate-profiles.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File install.ps1 -SkipMigration
+```
+
 ## Releasing
 
 CI builds and packages the plugin on every push. [`RELEASE.md`](RELEASE.md) has every step of a release; pushing a tag that matches [`shared/VERSION`](shared/VERSION) drafts a GitHub release with the `.streamDeckPlugin` file and the exe's debug symbols.

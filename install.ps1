@@ -8,9 +8,17 @@ Stream Deck has to be fully quit for that - its main process holds files open in
 be replaced while it runs - so this closes it, copies the plugin in, and starts it again, even if the copy failed.
 If the plugin hasn't been built, Stream Deck isn't closed at all.
 
+While Stream Deck is closed, it also moves keys made with the older plugins - Audio Switcher (Fred Emmott) and Audio
+Switcher Plus (Morgan Scruggs) - over to this one, keeping their settings (see migrate-profiles.ps1, which backs up
+each profile it changes into profile-backups\). -SkipMigration leaves them as they are.
+
 Run it from anywhere, after build-all.ps1:
-  powershell -ExecutionPolicy Bypass -File install.ps1
+  powershell -ExecutionPolicy Bypass -File install.ps1 [-SkipMigration]
+
+.PARAMETER SkipMigration
+Don't move keys of the older plugins over.
 #>
+param([switch]$SkipMigration)
 
 $root = $PSScriptRoot
 $streamDeckExe = "C:\Program Files\Elgato\StreamDeck\StreamDeck.exe"
@@ -61,6 +69,13 @@ try {
         Write-Host "  Installed $name"
     }
     Write-Host "`nInstalled $($built.Count) of $($plugins.Count) plugins." -ForegroundColor Green
+
+    if (-not $SkipMigration) {
+        Write-Host "`n== Moving keys of the older plugins over" -ForegroundColor Cyan
+        # Its own failure doesn't undo the install; Stream Deck is started again either way.
+        try { & (Join-Path $root "migrate-profiles.ps1") }
+        catch { Write-Warning "Couldn't move the older plugins' keys: $($_.Exception.Message)" }
+    }
 }
 finally {
     Write-Host "`n== Starting Stream Deck" -ForegroundColor Cyan

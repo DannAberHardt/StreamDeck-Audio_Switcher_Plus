@@ -44,6 +44,9 @@ struct DeviceEntry {
   std::string icon;
   std::string color;
   std::string background;
+  // The key's title while it shows this device (see DrawKey()), or empty for
+  // none. A title typed into Stream Deck's own Title field takes precedence.
+  std::string title;
 };
 
 struct ButtonSettings {

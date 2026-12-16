@@ -103,6 +103,8 @@ class AudioSwitcherStreamDeckPlugin : public ESDBasePlugin {
     json rawSettings;
     // The icon and color it was last drawn with - see DrawKey().
     std::string drawn;
+    // The title last sent for it, if any has been - see DrawKey().
+    std::optional<std::string> title;
   };
 
   // Recursive since OnDefaultDeviceChanged/WillAppearForAction call DrawKey while holding it.

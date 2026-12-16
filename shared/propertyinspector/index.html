@@ -53,8 +53,11 @@
     /* "+ Add device", under a line, at the section's left edge - as are the hints under it. */
     .add-device { margin-bottom: 5px; }
     .hint.add-device-hint { margin-left: 0; }
+    /* The placeholders under each device's Key title, one per line. */
+    .hint.title-hint { white-space: pre-line; }
+    .hint.title-hint code { color: var(--fg); font-family: Consolas, monospace; }
 
-    select {
+    select, input[type="text"] {
       background: var(--field); color: var(--fg); border: 1px solid #4a4a4a;
       border-radius: 4px; padding: 2px 6px; font: inherit; width: 100%; min-width: 0;
     }
@@ -521,6 +524,18 @@
           problem: el('div', { className: 'icon-problem hidden' }),
           color: el('input', { type: 'color' }),
           background: el('input', { type: 'color' }),
+          // The key's title while it shows this device - placeholders such as {name} are filled in by the plugin
+          // (KeyTitle() in AudioSwitcherStreamDeckPlugin.cpp).
+          title: el('input', {
+            type: 'text', value: entry.title || '', maxLength: 60, placeholder: 'None - e.g. {name} or Speakers',
+            title: '{name}: device name · {type}: device type · {device}: both · \\n: new line',
+          }),
+        };
+        view.title.onchange = () => {
+          const title = view.title.value.trim();
+          if (title) entry.title = title;
+          else delete entry.title;
+          saveSettings();
         };
         view.target = entryTarget(index, view);
         view.color.onchange = () => chooseIcon(view.target, 'color', view.color.value);
@@ -537,6 +552,7 @@
         }
         view.element.append(row(both ? 'Output' : 'Device', view.device));
         if (both) view.element.append(row('Input', view.input));
+        view.element.append(row('Key title', view.title), titleHint());
         view.element.append(row('Icon', view.picker));
         view.element.append(view.problem);
         // Its color while it's active - and beside the first device's, the key's Off color, which that device's icon is
@@ -556,6 +572,18 @@
         return view;
       });
       document.getElementById('deviceEntries').replaceChildren(...entryViews.map(view => view.element));
+    }
+
+    // Under each device's Key title (shown with "Show help text"): what it does, and the placeholders the plugin fills
+    // in (KeyTitle() in AudioSwitcherStreamDeckPlugin.cpp).
+    function titleHint() {
+      const code = text => el('code', { textContent: text });
+      return el('div', { className: 'hint title-hint' },
+        'Shown on the key while it shows this device. Leave Stream Deck\'s own Title field at the top empty - it takes precedence and doesn\'t fill in placeholders.\nPlaceholders:\n',
+        code('{name}'), ' device name, e.g. "Realtek Audio"\n',
+        code('{type}'), ' device type, e.g. "Speakers"\n',
+        code('{device}'), ' both, e.g. "Realtek Audio (Speakers)"\n',
+        code('\\n'), ' new line, e.g. ', code('PC\\n{type}'));
     }
 
     function addDevice() {

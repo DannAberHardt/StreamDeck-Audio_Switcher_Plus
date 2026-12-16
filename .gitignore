@@ -8,6 +8,8 @@ build/
 /com.dannaberhardt.audiodeviceswitcher.sdPlugin/
 # Packages made by build-all.ps1 -Package.
 /dist/
+# Stream Deck profiles backed up by migrate-profiles.ps1 before it changed them.
+/profile-backups/
 
 # Windows Explorer thumbnail caches
 Thumbs.db

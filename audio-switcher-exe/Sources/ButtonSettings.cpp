@@ -87,6 +87,7 @@ DeviceEntry ReadDeviceEntry(const nlohmann::json& j) {
   entry.icon = ReadString(j, "icon");
   entry.color = ReadString(j, "color");
   entry.background = ReadString(j, "background");
+  entry.title = ReadString(j, "title");
   return entry;
 }
 }// namespace
@@ -159,6 +160,9 @@ void to_json(nlohmann::json& j, const ButtonSettings& bs) {
     }
     if (!entry.background.empty()) {
       saved["background"] = entry.background;
+    }
+    if (!entry.title.empty()) {
+      saved["title"] = entry.title;
     }
     devices.push_back(std::move(saved));
   }
