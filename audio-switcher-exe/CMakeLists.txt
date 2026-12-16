@@ -9,16 +9,23 @@ set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-# The plugin version lives once in shared/VERSION (major.minor.patch). Stream Deck's manifest needs a
-# fourth component, which is always 0, so every build of a version - local or CI - is numbered the same.
+# The plugin version lives once in shared/VERSION: major.minor.patch, or with a fourth component
+# (1.2.1.1 - this fork's releases continue Audio Switcher Plus's numbers). Stream Deck's manifest needs
+# four, so a three-part version gets .0, and every build of a version - local or CI - is numbered the same.
 set(PLUGIN_VERSION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../shared/VERSION")
 file(STRINGS "${PLUGIN_VERSION_FILE}" PLUGIN_VERSION LIMIT_COUNT 1)
+string(STRIP "${PLUGIN_VERSION}" PLUGIN_VERSION)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PLUGIN_VERSION_FILE}")
+if(PLUGIN_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+  string(APPEND PLUGIN_VERSION ".0")
+elseif(NOT PLUGIN_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$")
+  message(FATAL_ERROR "shared/VERSION must be major.minor.patch or major.minor.patch.build, not '${PLUGIN_VERSION}'")
+endif()
 
 project(
   com.dannaberhardt.audiodeviceswitcher.sdPlugin
   LANGUAGES CXX
-  VERSION ${PLUGIN_VERSION}.0
+  VERSION ${PLUGIN_VERSION}
 )
 
 set(CMAKE_CXX_STANDARD 20)
