@@ -6,7 +6,7 @@ jobs:
     name: Draft release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: shared/VERSION
           sparse-checkout-cone-mode: false
@@ -19,14 +19,14 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME doesn't match shared/VERSION ($version)"
             exit 1
           fi
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/artifacts
       - name: Display downloaded files
         run: ls -R
         working-directory: ${{ runner.temp }}/artifacts
       - name: Create draft release
-        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref_name, '-') }}
