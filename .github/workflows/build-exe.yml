@@ -9,23 +9,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: audio-switcher-node/package-lock.json
-      - name: Install Stream Deck CLI
-        # The CLI is a dev dependency of the Node plugin, so installing that project pins it via its lockfile.
-        working-directory: audio-switcher-node
-        run: npm ci
       - name: Configure
         run: >
           cmake -S audio-switcher-exe -B build
-          "-DCMAKE_INSTALL_PREFIX=${{ runner.temp }}/com.morganscruggs.audioswitcherplus.sdPlugin"
+          "-DCMAKE_INSTALL_PREFIX=${{ runner.temp }}/com.dannaberhardt.audiodeviceswitcher.sdPlugin"
           -DSYNC_TO_STREAMDECK=OFF
       - name: Build and install
         run: cmake --build build --config RelWithDebInfo --target install --parallel
       - name: Validate and package
-        working-directory: audio-switcher-node
+        # Elgato's Stream Deck CLI, pinned to the version build-all.ps1 uses.
         run: >
-          npx streamdeck pack "${{ runner.temp }}/com.morganscruggs.audioswitcherplus.sdPlugin"
+          npx --yes @elgato/cli@1.9.0 pack "${{ runner.temp }}/com.dannaberhardt.audiodeviceswitcher.sdPlugin"
           --output "${{ runner.temp }}/package" --no-update-check
       - name: Upload plugin
         uses: actions/upload-artifact@v4
@@ -37,5 +31,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: exe-symbols
-          path: build/Sources/RelWithDebInfo/sdaudioswitchplus.pdb
+          path: build/Sources/RelWithDebInfo/audiodeviceswitcher.pdb
           if-no-files-found: error

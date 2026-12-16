@@ -29,14 +29,11 @@ A clear and concise description of what you expected to happen.
 **Log File**
 Attach (or copy-paste to gist.github.com) the debug log file (new).
 
-hit win+r, then open %APPDATA%\Elgato\StreamDeck\logs - you want the most recent com.fredemmott.discord.... .log file (usually com.fredemmott.discord0.log).
-Log file /might/ be in %APPDATA%\Roaming\Elgato\StreamDeck\logs\ instead - this is what Elgato's documentation says.
-
-On MacOS, this is ~/Library/Logs/StreamDeck/ instead.
+hit win+r, then open %APPDATA%\Elgato\StreamDeck\logs - you want the most recent com.dannaberhardt.audiodeviceswitcher....log file (usually com.dannaberhardt.audiodeviceswitcher0.log).
 
 ** Operating System **
 
-e.g. "Windows 10 Professional, 64-bit", "MacOS Mojave"
+e.g. "Windows 11 Pro, 24H2"
 
 **Additional context**
 Add any other context about the problem here.

@@ -193,7 +193,7 @@ int NextEntry(const std::vector<DeviceList>& entries, const int current) {
 // Switch's own. They kept their devices differently, so a Set key's settings
 // are converted as such (see ReadButtonSettings()).
 constexpr std::string_view SET_ACTION_ID{
-  "com.morganscruggs.audioswitcherplus.set"};
+  "com.dannaberhardt.audiodeviceswitcher.set"};
 // What a device shows with no icon of its own, and a key's Off color until
 // one's picked.
 constexpr std::string_view FALLBACK_ICON {"headphones"};
@@ -201,13 +201,13 @@ constexpr std::string_view DEFAULT_OFF_COLOR {"#606060"};
 // Keys that only open Windows' sound settings: the classic Sound control panel
 // (mmsys.cpl), and Sound in the Settings app.
 constexpr std::string_view SOUND_CONTROL_PANEL_ACTION_ID{
-  "com.morganscruggs.audioswitcherplus.soundcontrolpanel"};
+  "com.dannaberhardt.audiodeviceswitcher.soundcontrolpanel"};
 constexpr std::string_view SOUND_SETTINGS_ACTION_ID{
-  "com.morganscruggs.audioswitcherplus.soundsettings"};
+  "com.dannaberhardt.audiodeviceswitcher.soundsettings"};
 // A Stream Deck + dial that turns the volume of the default (or
 // communications) device up and down, and mutes it.
 constexpr std::string_view VOLUME_ACTION_ID{
-  "com.morganscruggs.audioswitcherplus.volume"};
+  "com.dannaberhardt.audiodeviceswitcher.volume"};
 
 // The dial's icon and bar while muted, or without a device to show.
 constexpr double DIMMED_OPACITY = 0.4;
@@ -1958,8 +1958,7 @@ void AudioSwitcherStreamDeckPlugin::RenderDial(const Dial& dial) {
     // (shared/layouts/select-device.json): its name across the top and its
     // icon, large, in the middle, between the icons of the devices a turn
     // either way would show, all drawn as one image so they can slide into
-    // place after a turn (see IconStrip). (The demo's count isn't needed:
-    // there's no exe demo.)
+    // place after a turn (see IconStrip).
     const auto& selection = *dial.selection;
     const auto strip = IconStrip(
       selection.around,

@@ -34,10 +34,9 @@ option(
   ON
 )
 
-# Installs into the repo's top-level directory (alongside audio-switcher-exe/, audio-switcher-node/,
-# shared/) rather than Stream Deck's own Plugins folder - mirrors where the Node project's build output
-# lands relative to the repo. Pair with sync_install_to_streamdeck_plugin_dir() to still have Stream
-# Deck pick up the build automatically, the same way the Node project's rollup config does.
+# Installs into the repo's top-level directory (alongside audio-switcher-exe/ and shared/) rather than
+# Stream Deck's own Plugins folder. Pair with sync_install_to_streamdeck_plugin_dir() to still have
+# Stream Deck pick up the build automatically.
 function(set_default_install_dir_to_repo_root)
   if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
     set(
@@ -52,10 +51,9 @@ endfunction()
 # Registers a final install step that mirrors CMAKE_INSTALL_PREFIX's assembled plugin folder into
 # Stream Deck's real Plugins directory. Must be called after every other install() rule in the project
 # (install() rules run in declaration order), so Stream Deck always sees a complete, consistent copy.
-# Skipped when SYNC_TO_STREAMDECK is off, or when Stream Deck isn't installed (no Plugins folder) -
-# matching the Node project's rollup config. Also skipped for a single build by setting the
-# SYNC_TO_STREAMDECK environment variable to 0, read when the install runs, as the Node build reads it
-# (build-all.ps1 does this, to install everything itself once all of it has built).
+# Skipped when SYNC_TO_STREAMDECK is off, or when Stream Deck isn't installed (no Plugins folder).
+# Also skipped for a single build by setting the SYNC_TO_STREAMDECK environment variable to 0, read
+# when the install runs (build-all.ps1 does this, leaving the install to install.ps1).
 function(sync_install_to_streamdeck_plugin_dir)
   if(NOT SYNC_TO_STREAMDECK)
     return()

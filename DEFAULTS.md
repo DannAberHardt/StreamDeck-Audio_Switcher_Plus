@@ -1,14 +1,13 @@
 # Settings and their defaults
 
-Every setting of every action, with its options, its default, and what it's saved as. This applies to both plugins (Node and exe): they share one property inspector and save the same settings.
+Every setting of every action, with its options, its default, and what it's saved as. The property inspector and the exe save and read the same settings.
 
-Keep this file in step with the code (see "Settings defaults" in [`AGENTS.md`](AGENTS.md)). The defaults are set in three places that have to agree:
+Keep this file in step with the code (see "Settings defaults" in [`AGENTS.md`](AGENTS.md)). The defaults are set in two places that have to agree:
 
 - **The property inspector** ([`shared/propertyinspector/index.html`](shared/propertyinspector/index.html)) decides what a new key or dial starts with, and saves it as soon as its panel opens. See `receivedDataFromPlugin()`, `fillDeviceList()`, `ICON_COLOR_DEFAULT`, `OFF_COLOR_DEFAULT` and `BACKGROUND_DEFAULT` (the swatches shown for colors that aren't set).
-- **The Node plugin** ([`audio-switcher-node/src/`](audio-switcher-node/src/)) assumes these defaults when a setting is missing. See `types.ts`, `DEFAULT_VOLUME_STEP` in `actions/device-volume.ts`, and `FALLBACK_ICON` and `DEFAULT_OFF_COLOR` in `apply-icon.ts`.
-- **The exe** ([`audio-switcher-exe/Sources/`](audio-switcher-exe/Sources/)) does the same. See the member defaults in `ButtonSettings.h` and `DialSettings.h`, and `FALLBACK_ICON` and `DEFAULT_OFF_COLOR` in `AudioSwitcherStreamDeckPlugin.cpp`.
+- **The exe** ([`audio-switcher-exe/Sources/`](audio-switcher-exe/Sources/)) assumes these defaults when a setting is missing. See the member defaults in `ButtonSettings.h` and `DialSettings.h`, and `FALLBACK_ICON` and `DEFAULT_OFF_COLOR` in `AudioSwitcherStreamDeckPlugin.cpp`.
 
-A device's default icon is worked out the same way in all three: `defaultDeviceIcon()` in the property inspector and in `device-match.ts`, and `DefaultDeviceIcon()` in `DeviceIcons.cpp`.
+A device's default icon is worked out the same way in both: `defaultDeviceIcon()` in the property inspector, and `DefaultDeviceIcon()` in `DeviceIcons.cpp`.
 
 ## Switch Audio Device key
 
@@ -34,7 +33,6 @@ A device's default icon is worked out the same way in all three: `defaultDeviceI
 - **Custom icons:** + in any icon picker adds an image as an icon, for every key and dial to pick from; ✕ on one removes it. A device whose icon is removed goes back to its default. A color tints any icon, built-in or custom, keeping its light and dark: its brightest part takes the color itself and darker parts a darker shade of it, so a built-in icon (a white silhouette) is all the color, and a photo or a logo in several colors keeps its detail (an all-black icon, with no light to keep, takes the color all over). With no color picked, a custom icon is shown in its own colors. With none of its devices active, a key shows its first device's icon tinted in its Off color - or, for a custom icon left in its own colors, the icon as it is when lit, dimmed.
 - **Backgrounds:** a device's On background fills the key around its icon while that device is active, and the key's Off background while none is - only what's outside the icon's outline. The icon looks just as it does without one: holes in it stay black, and a custom icon shown dimmed is darkened rather than made see-through. A device's On background goes with its On color: picked for the device and shared by every key showing it, unless "Override this button colors" is ticked. The dial doesn't show one.
 - **Upgraded keys:** keys made with "Set Audio Device" or "Toggle Audio Device" (1.1.0 and earlier) keep their device, or both of Toggle's, and their Off color. Each override box starts ticked if the key had an icon (or a color) of its own. A converted Toggle key with its own icons, but none picked for its second device, gets the Speaker icon there, as before. See `settings-migration.ts`, `SettingsMigration.cpp` and `settings-migration.js`.
-- **Demo:** each key switches devices 10 times (`DEMO_SWITCHES_PER_KEY`, counted in `demoSwitchesUsed`). This is a fixed limit, not a setting.
 
 ## Audio Device Volume dial
 
@@ -52,7 +50,6 @@ A device's default icon is worked out the same way in all three: `defaultDeviceI
 | Hide disabled and unplugged devices | On · Off | On | `hideUnavailable` (read by the property inspector only, for its Ignore and Icon for lists) |
 
 - **Fallback icon:** with "Override this dial device icons" ticked but no icon picked, the dial shows Speaker for an output and Mic for an input.
-- **Demo:** each dial switches devices 10 times, the same as a key.
 
 ## Every panel (global settings)
 

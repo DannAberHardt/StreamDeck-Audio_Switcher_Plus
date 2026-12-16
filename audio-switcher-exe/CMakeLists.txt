@@ -9,15 +9,14 @@ set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-# The plugin version lives once in shared/VERSION (major.minor.patch), which the Node plugin's build also
-# reads. Stream Deck's manifest needs a fourth component, which is always 0, so every build of a version -
-# local or CI - is numbered the same.
+# The plugin version lives once in shared/VERSION (major.minor.patch). Stream Deck's manifest needs a
+# fourth component, which is always 0, so every build of a version - local or CI - is numbered the same.
 set(PLUGIN_VERSION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../shared/VERSION")
 file(STRINGS "${PLUGIN_VERSION_FILE}" PLUGIN_VERSION LIMIT_COUNT 1)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PLUGIN_VERSION_FILE}")
 
 project(
-  com.morganscruggs.audioswitcherplus.sdPlugin
+  com.dannaberhardt.audiodeviceswitcher.sdPlugin
   LANGUAGES CXX
   VERSION ${PLUGIN_VERSION}.0
 )

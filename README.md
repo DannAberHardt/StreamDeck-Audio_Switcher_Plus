@@ -1,75 +1,56 @@
 ## Description
 
-StreamDeck-AudioSwitcherPlus is an Elgato Stream Deck plugin for setting the default Windows audio device. **Windows only** - macOS is not supported.
+Audio Device Switcher is an Elgato Stream Deck plugin for setting the default Windows audio device. **Windows only** - macOS is not supported.
 
-> **This is a fork** of [Fred Emmott](https://github.com/fredemmott)'s original [StreamDeck-AudioOutputSwitcher](https://github.com/fredemmott/StreamDeck-AudioOutputSwitcher), extended with additional features (hiding disabled/unplugged devices, hiding device-type suffixes, an "All" button role, stripped Windows device-name prefixes, per-button custom icons with color selection, and keys that open Windows' sound settings). All credit for the original plugin, its design, and the underlying audio-switching approach goes to Fred Emmott — please check out [his other Stream Deck plugins](https://github.com/fredemmott) as well.
+> **This is a fork** of [Morgan Scruggs](https://github.com/morganscruggs)' [Audio Switcher Plus](https://github.com/morganscruggs/StreamDeck-Audio_Switcher_Plus), itself a fork of [Fred Emmott](https://github.com/fredemmott)'s original [StreamDeck-AudioSwitcher](https://github.com/fredemmott/StreamDeck-AudioSwitcher). This fork keeps only the native C++ (exe) build, without a demo edition, under its own name and plugin UUID (`com.dannaberhardt.audiodeviceswitcher`), so it installs alongside either of them. All credit for the plugin's design and features goes to them.
 
-## Two implementations, one plugin
+Features (details in [the exe README](audio-switcher-exe/README.md)):
 
-This repo contains two separate, independently-installable builds of the same plugin concept - same feature set (a key that switches between any number of devices, device direction, default/communication/"all" role, fuzzy device matching, custom icons/colors, sound settings keys, a Stream Deck + volume dial), different underlying tech:
+- a "Switch Audio Device" key for any number of devices - one sets it, two toggle, more step through them
+- output, input, or both at once; the default device, the communications device, or both ("All")
+- fuzzy device matching, hiding unplugged devices and Windows' device-type suffixes
+- icons and colors per device or per key, including your own images, and backgrounds
+- "Sound Control Panel" and "Sound Settings" keys
+- an "Audio Device Volume" dial for the Stream Deck +, which can also switch devices
 
-| | [`audio-switcher-exe/`](audio-switcher-exe/) | [`audio-switcher-node/`](audio-switcher-node/) |
-|---|---|---|
-| Runtime | Native C++, compiled to its own `sdaudioswitchplus.exe` | Node.js, running inside Stream Deck's own bundled Node runtime |
-| Device switching | Direct in-process COM calls | The same COM calls, via inline C# in a long-running `powershell.exe` |
-| Responsiveness | Fast - real-time, in-process | Near-instant once running; the first request after it starts waits for PowerShell to start |
-| Windows Smart App Control | **Can be blocked** - it's a freshly-compiled, unsigned, no-reputation executable | Not affected - never launches its own executable, so there's nothing for Smart App Control to flag |
-| Status | Original, most mature | Newer, built specifically to sidestep the Smart App Control issue |
+## Layout
 
-Both install and run completely independently (different plugin UUIDs, different install folders), so you can have either or both active at once. If Smart App Control isn't a problem for you, the exe version is the leaner choice (no PowerShell process alongside it); otherwise the Node version avoids being blocked at the cost of a short startup delay. See each folder's own README for setup, features, and its own troubleshooting guide.
-
-Shared assets (the button icons, the property inspector, and the `VERSION` file both plugins take their version from) live in [`shared/`](shared/) and are pulled in by both projects' build steps rather than duplicated.
-
-## Demo version
-
-The Node version also builds as a free demo - only the Node version, since it's the one published on the Elgato Marketplace (the exe can't be signed). The demo is a separate plugin with its own UUID (`com.morgan-scruggs.audioswitcherplus-node-demo`), so it installs alongside the full version. It has every feature of the full version, but each key (and each volume dial) only switches devices **10 times**:
-
-- Only a press that actually changes the default device counts - one that changes nothing (the device is already set, or unplugged) doesn't. Once a key has none left, it shows the alert instead of switching.
-- The count is kept in each key's own settings (`demoSwitchesUsed`, see `useSwitch()` in `audio-switcher-node/src/edition.ts`), so a new key starts at 10 - deliberately: making new keys is allowed, just tedious enough to make buying worthwhile. A copied key keeps its count.
-- Every demo key shows how many it has left, as a red badge in its bottom-right corner, redrawn after each switch; the property inspector's demo note shows the same for the key being edited.
-- The volume dial counts the devices it switches to from its touchscreen the same way, and shows how many it has left in red at the top left of its screen, both on the volume and while a device is being picked, as well as in its demo note. The demo's volume screen has a layout of its own for it, `shared/layouts/volume-demo.json`, which only the demo build copies in. Once it has none left, tapping its screen shows the alert.
-
-The limit is meant to make paying easier than not, not to be tamper-proof: anyone can build the full version from this repo.
-
-`npm run build:demo` builds it (see [the Node README](audio-switcher-node/README.md#building)). CI packages and releases it with the full versions.
+- [`audio-switcher-exe/`](audio-switcher-exe/) - the plugin's C++ sources (`Sources/`), its manifest template (`sdPlugin/`), and its README and troubleshooting guide.
+- [`shared/`](shared/) - the button icons, the property inspector, the dial's touchscreen layouts and the `VERSION` file, copied into the plugin by the build.
+- [`DEFAULTS.md`](DEFAULTS.md) - every setting and its default.
 
 ## Building
 
-Each build documents its own process - see the "Building"/"Building From Source" section of [the exe README](audio-switcher-exe/README.md#building-from-source) or [the node README](audio-switcher-node/README.md#building). Both build steps install straight into `%APPDATA%\Elgato\StreamDeck\Plugins\`, so **fully quit Stream Deck before building/installing**, then relaunch it afterward to pick up the change.
-
-To do all of it in one go, use the two scripts at the repo root - one builds, the other installs:
+Needs Visual Studio 2022 or its Build Tools with the "Desktop development with C++" workload (which brings CMake along). Packaging with `-Package` also needs Node.js. Two scripts at the repo root - one builds, the other installs:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build-all.ps1
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-[`build-all.ps1`](build-all.ps1) builds the Node plugin, the Node demo and the exe and packages all three into [`marketplace/`](marketplace/) (the Node plugin into `full/`, the demo into `demo/` and the exe into `exe/`; add `-SkipPackage` to skip this). It never touches Stream Deck, which keeps running throughout. [`install.ps1`](install.ps1) then quits Stream Deck just long enough to copy whatever's been built into its Plugins folder, and starts it again - even if the copy fails. So build as often as you like, and install when you want to try the result. They need the same tools as the individual builds: Node.js, CMake and Visual Studio 2022's C++ workload.
+[`build-all.ps1`](build-all.ps1) builds the plugin into `com.dannaberhardt.audiodeviceswitcher.sdPlugin\` at the repo root (add `-Package` to also pack it into `dist\` as a `.streamDeckPlugin`). It never touches Stream Deck, which keeps running throughout. [`install.ps1`](install.ps1) then quits Stream Deck just long enough to copy the build into its Plugins folder, and starts it again - even if the copy fails. See [the exe README](audio-switcher-exe/README.md#building-from-source) for building by hand.
 
 ## Releasing
 
-CI builds, tests and packages both plugins on every push. [`RELEASE.md`](RELEASE.md) has every step of a release:
-- the version in [`shared/VERSION`](shared/VERSION), each package's changelog in [`marketplace/`](marketplace/) and the listing descriptions;
-- building, rendering the gallery and testing;
-- tagging (`0.2.0` or `v0.2.0`, with a `-suffix` such as `0.2.0-beta1` for a prerelease), which drafts a GitHub release with all three `.streamDeckPlugin` files and the exe's debug symbols, and fails if the tag doesn't match `shared/VERSION`;
-- submitting both listings in Maker Console.
+CI builds and packages the plugin on every push. [`RELEASE.md`](RELEASE.md) has every step of a release; pushing a tag that matches [`shared/VERSION`](shared/VERSION) drafts a GitHub release with the `.streamDeckPlugin` file and the exe's debug symbols.
 
 ## Notes
 
-This uses undocumented and unsupported Windows APIs (the same ones, either way). These have apparently worked since Windows 7, but they might stop working at any time or have unexpected side effects.
+This uses undocumented and unsupported Windows APIs. These have apparently worked since Windows 7, but they might stop working at any time or have unexpected side effects.
 
-This fork does not support macOS - the upstream project did, but maintaining and testing a Mac build isn't something this fork can commit to. If you're on a Mac, use [the original StreamDeck-AudioOutputSwitcher](https://github.com/fredemmott/StreamDeck-AudioOutputSwitcher) instead.
+The exe isn't code-signed, so Windows' Smart App Control can block it - see [TROUBLESHOOTING.md](audio-switcher-exe/TROUBLESHOOTING.md).
 
 ## Getting Help
 
-Check the relevant troubleshooting guide first ([exe](audio-switcher-exe/TROUBLESHOOTING.md) / [node](audio-switcher-node/TROUBLESHOOTING.md)). If that doesn't help, you can reach me through GitHub by [opening an issue](https://github.com/morganscruggs/StreamDeck-AudioSwitcher/issues) - but I make this mainly for my own use, and share it in the hope that others find it useful, so I may be slow to respond.
+Check [the troubleshooting guide](audio-switcher-exe/TROUBLESHOOTING.md) first. If that doesn't help, [open an issue](https://github.com/DannAberHardt/StreamDeck-Audio_Switcher_Plus/issues).
 
 ## Thanks
 
-- Thanks to [Fred Emmott](https://github.com/fredemmott) for creating the original [StreamDeck-AudioOutputSwitcher](https://github.com/fredemmott/StreamDeck-AudioOutputSwitcher) that this project is forked from.
-- Thanks to "EreTIk" for finding/documenting the COM interface both implementations here rely on.
-- Thanks to "LordValgor" for the idea of making this plugin.
+- Thanks to [Morgan Scruggs](https://github.com/morganscruggs) for [Audio Switcher Plus](https://github.com/morganscruggs/StreamDeck-Audio_Switcher_Plus), which this fork is based on.
+- Thanks to [Fred Emmott](https://github.com/fredemmott) for creating the original [StreamDeck-AudioSwitcher](https://github.com/fredemmott/StreamDeck-AudioSwitcher).
+- Thanks to "EreTIk" for finding/documenting the COM interface this relies on.
+- Thanks to "LordValgor" for the idea of making the original plugin.
 
 ## License
 
-This project is [MIT-licensed](LICENSE)
+This project is [MIT-licensed](LICENSE).

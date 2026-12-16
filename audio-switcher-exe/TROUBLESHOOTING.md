@@ -1,7 +1,5 @@
 # Troubleshooting (native/exe build)
 
-This covers the native C++ build in this folder. If you're using [the Node-based build](../audio-switcher-node/) instead, see [its own troubleshooting guide](../audio-switcher-node/TROUBLESHOOTING.md).
-
 ## No property page, or does not work
 
 1. 32-bit Windows is not supported. Neither is macOS - this fork is Windows-only.
@@ -13,12 +11,12 @@ This covers the native C++ build in this folder. If you're using [the Node-based
 
 ## The plugin's process never starts (Windows), or Stream Deck keeps restarting it
 
-If Stream Deck shows the action, but the plugin never actually connects (device lists stay empty, buttons never update), check whether **Windows Smart App Control** is blocking it: Settings → Privacy & security → Windows Security → App & browser control → Smart App Control. This build isn't code-signed yet, and Smart App Control blocks unsigned executables it has no reputation for - including ones you compiled yourself. You can confirm this is the cause via Event Viewer, under `Microsoft-Windows-CodeIntegrity/Operational`: a block shows up as event ID 3077/3033, naming `sdaudioswitchplus.exe` and citing "did not meet the Enterprise signing level requirements."
+If Stream Deck shows the action, but the plugin never actually connects (device lists stay empty, buttons never update), check whether **Windows Smart App Control** is blocking it: Settings → Privacy & security → Windows Security → App & browser control → Smart App Control. This build isn't code-signed yet, and Smart App Control blocks unsigned executables it has no reputation for - including ones you compiled yourself. You can confirm this is the cause via Event Viewer, under `Microsoft-Windows-CodeIntegrity/Operational`: a block shows up as event ID 3077/3033, naming `audiodeviceswitcher.exe` and citing "did not meet the Enterprise signing level requirements."
 
 If that's what you're hitting, your options are:
 - Turn Smart App Control off (Settings → Smart App Control). On recent Windows 11 builds (March/April 2026 cumulative updates or later) this can be turned back on again afterward without a full reset; on older builds it can't, so check your build first.
 - Build/test on a machine or VM where Smart App Control isn't in enforcing mode.
-- Wait for a properly code-signed release - unsigned local builds will keep hitting this on any machine with Smart App Control enabled.
+- Sign the exe (see `SIGNTOOL_KEY_ARGS` in [`sign_target.cmake`](sign_target.cmake)) - unsigned builds will keep hitting this on any machine with Smart App Control enabled.
 
 ## Devices are listed multiple times in the properties page
 

@@ -34,5 +34,4 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             ${{ runner.temp }}/artifacts/exe-plugin/*.streamDeckPlugin
-            ${{ runner.temp }}/artifacts/node-plugin/*.streamDeckPlugin
             ${{ runner.temp }}/artifacts/exe-symbols/*.pdb

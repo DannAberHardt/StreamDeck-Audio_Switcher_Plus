@@ -6,12 +6,9 @@ jobs:
   exe:
     name: Native (exe)
     uses: ./.github/workflows/build-exe.yml
-  node:
-    name: Node
-    uses: ./.github/workflows/build-node.yml
   release:
     name: Release
-    needs: [exe, node]
+    needs: [exe]
     # Any tag push drafts a release - "0.2.0" and "v0.2.0" both work; release.yml checks the tag
     # against shared/VERSION.
     if: startsWith(github.ref, 'refs/tags/')

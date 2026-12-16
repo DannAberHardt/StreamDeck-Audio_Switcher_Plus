@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-Installs the built plugins - the Node plugin, the Node demo and the exe - into Stream Deck.
+Installs the built Audio Device Switcher plugin into Stream Deck.
 
 .DESCRIPTION
-Copies what build-all.ps1 built (the plugin folders at the repo root) into %APPDATA%\Elgato\StreamDeck\Plugins\.
+Copies what build-all.ps1 built (the plugin folder at the repo root) into %APPDATA%\Elgato\StreamDeck\Plugins\.
 Stream Deck has to be fully quit for that - its main process holds files open in its Plugins folder, so they can't
-be replaced while it runs - so this closes it, copies the plugins in, and starts it again, even if the copy failed.
-A plugin that hasn't been built is left out, with a warning; if none has, Stream Deck isn't closed at all.
+be replaced while it runs - so this closes it, copies the plugin in, and starts it again, even if the copy failed.
+If the plugin hasn't been built, Stream Deck isn't closed at all.
 
 Run it from anywhere, after build-all.ps1:
   powershell -ExecutionPolicy Bypass -File install.ps1
@@ -15,12 +15,9 @@ Run it from anywhere, after build-all.ps1:
 $root = $PSScriptRoot
 $streamDeckExe = "C:\Program Files\Elgato\StreamDeck\StreamDeck.exe"
 $pluginsDir = Join-Path $env:APPDATA "Elgato\StreamDeck\Plugins"
-# The built plugin folders at the repo root, each installed under the same name, with a file only its build makes
-# (the Node plugin's folder holds its manifest even before it's built).
+# The built plugin folder at the repo root, installed under the same name, with a file only its build makes.
 $plugins = [ordered]@{
-    "com.morgan-scruggs.audioswitcherplus-node.sdPlugin"      = "bin\plugin.js"
-    "com.morgan-scruggs.audioswitcherplus-node-demo.sdPlugin" = "bin\plugin.js"
-    "com.morganscruggs.audioswitcherplus.sdPlugin"            = "sdaudioswitchplus.exe"
+    "com.dannaberhardt.audiodeviceswitcher.sdPlugin" = "audiodeviceswitcher.exe"
 }
 
 if (-not (Test-Path $pluginsDir)) { throw "Stream Deck's Plugins folder isn't at $pluginsDir - is Stream Deck installed?" }
@@ -32,7 +29,7 @@ foreach ($name in $plugins.Keys) {
 if ($built.Count -eq 0) { throw "Nothing has been built yet - run build-all.ps1 first." }
 
 Write-Host "`n== Installing into Stream Deck" -ForegroundColor Cyan
-Get-Process StreamDeck, sdaudioswitchplus -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process StreamDeck, audiodeviceswitcher -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 # Wait until it has really exited, since it only lets go of the Plugins folder then.
 for ($i = 0; $i -lt 20 -and (Get-Process StreamDeck -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
 try {
@@ -47,7 +44,7 @@ try {
         for ($attempt = 1; ; $attempt++) {
             try {
                 # Replaces what's in the folder rather than the folder itself: a program working in it (a terminal,
-                # or a window one of the plugins opened) keeps the folder from being removed, but not its contents.
+                # or a window the plugin opened) keeps the folder from being removed, but not its contents.
                 New-Item -ItemType Directory -Force $installed | Out-Null
                 Get-ChildItem -LiteralPath $installed -Force | Remove-Item -Recurse -Force -ErrorAction Stop
                 Copy-Item -Path (Join-Path (Join-Path $root $name) "*") -Destination $installed -Recurse -Force -ErrorAction Stop

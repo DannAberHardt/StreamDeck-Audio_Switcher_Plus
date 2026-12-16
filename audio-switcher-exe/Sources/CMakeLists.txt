@@ -22,13 +22,13 @@ if(WIN32)
 endif()
 
 add_executable(
-  sdaudioswitchplus
+  audiodeviceswitcher
   ${SOURCES}
 )
-target_link_libraries(sdaudioswitchplus AudioDeviceLib StreamDeckSDK)
-sign_target(sdaudioswitchplus)
-install(TARGETS sdaudioswitchplus DESTINATION ${CMAKE_INSTALL_PREFIX})
+target_link_libraries(audiodeviceswitcher AudioDeviceLib StreamDeckSDK)
+sign_target(audiodeviceswitcher)
+install(TARGETS audiodeviceswitcher DESTINATION ${CMAKE_INSTALL_PREFIX})
 
 if(WIN32)
-  install(FILES "$<TARGET_PDB_FILE:sdaudioswitchplus>" DESTINATION ${CMAKE_INSTALL_PREFIX})
+  install(FILES "$<TARGET_PDB_FILE:audiodeviceswitcher>" DESTINATION ${CMAKE_INSTALL_PREFIX})
 endif()

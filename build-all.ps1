@@ -1,27 +1,36 @@
 <#
 .SYNOPSIS
-Builds all three plugins - the Node plugin, the Node demo and the exe - and packages them into marketplace\.
+Builds the Audio Device Switcher plugin (the native exe) and, with -Package, packs it as a .streamDeckPlugin file.
 
 .DESCRIPTION
 Doesn't touch Stream Deck, which keeps running throughout - install.ps1 installs what this builds, separately:
-  1. Builds the Node plugin and the Node demo (npm run build / npm run build:demo) and the exe plugin (CMake,
-     configuring audio-switcher-exe\build the first time) into the repo's own plugin folders - with each build's
-     own copy into Stream Deck's Plugins folder turned off (SYNC_TO_STREAMDECK=0), since that fails while Stream
-     Deck runs.
-  2. Packages all three into marketplace\ (marketplace\package.ps1). Skip with -SkipPackage.
+  1. Builds the exe plugin with CMake (configuring audio-switcher-exe\build the first time) into the repo's own
+     plugin folder, com.dannaberhardt.audiodeviceswitcher.sdPlugin - with the build's own copy into Stream Deck's
+     Plugins folder turned off (SYNC_TO_STREAMDECK=0), since that fails while Stream Deck runs.
+  2. With -Package, packs that folder into dist\ with Elgato's Stream Deck CLI (run through npx, so it needs
+     Node.js), ready to share or attach to a GitHub release.
 
 Run it from anywhere:
-  powershell -ExecutionPolicy Bypass -File build-all.ps1
+  powershell -ExecutionPolicy Bypass -File build-all.ps1 [-Package] [-Configuration Debug]
 
-Needs Node.js (with npm), CMake 3.28+ and Visual Studio 2022 with the "Desktop development with C++"
-workload - see each project's README.
+Needs Visual Studio 2022 (or its Build Tools) with the "Desktop development with C++" workload, which brings
+CMake 3.28+ with it - see audio-switcher-exe\README.md.
 
-.PARAMETER SkipPackage
-Build only, leaving marketplace\'s .streamDeckPlugin files as they are.
+.PARAMETER Package
+Also pack the built plugin into dist\ as a .streamDeckPlugin file.
+
+.PARAMETER Configuration
+The CMake configuration to build: RelWithDebInfo (the default) or Debug.
 #>
-param([switch]$SkipPackage)
+param(
+    [switch]$Package,
+    [ValidateSet("RelWithDebInfo", "Debug")][string]$Configuration = "RelWithDebInfo"
+)
 
 $root = $PSScriptRoot
+$pluginFolder = "com.dannaberhardt.audiodeviceswitcher.sdPlugin"
+# The version of Elgato's Stream Deck CLI that -Package runs.
+$streamDeckCli = "@elgato/cli@1.9.0"
 
 function Invoke-Step([string]$Name, [scriptblock]$Command) {
     Write-Host "`n== $Name" -ForegroundColor Cyan
@@ -33,41 +42,46 @@ function Invoke-Step([string]$Name, [scriptblock]$Command) {
     if ($LASTEXITCODE -ne 0) { throw "$Name failed (exit code $LASTEXITCODE)." }
 }
 
-# npm.cmd rather than plain npm: PowerShell would pick Node's npm.ps1 shim, which garbles arguments containing
-# spaces. Node.js isn't always on PATH in a new shell after installing it (e.g. with winget).
-if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { $env:PATH = "C:\Program Files\nodejs;" + $env:PATH }
-if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw "npm not found - install Node.js first." }
-$cmake = (Get-Command cmake -ErrorAction SilentlyContinue).Source
-if (-not $cmake) { $cmake = "C:\Program Files\CMake\bin\cmake.exe" }
-if (-not (Test-Path $cmake)) { throw "CMake not found - install it, or add it to PATH." }
-
-# Both builds read this and skip copying themselves into Stream Deck's Plugins folder; install.ps1 installs instead.
-$env:SYNC_TO_STREAMDECK = "0"
-
-Push-Location (Join-Path $root "audio-switcher-node")
-try {
-    # Installed when missing, or when package-lock.json has changed since (npm keeps its own copy of what it last
-    # installed in node_modules\.package-lock.json) - a pull that adds a dependency needs it too.
-    $installed = Join-Path "node_modules" ".package-lock.json"
-    if (-not (Test-Path $installed) -or (Get-Item "package-lock.json").LastWriteTime -gt (Get-Item $installed).LastWriteTime) {
-        Invoke-Step "Installing Node dependencies" { npm.cmd install }
+# CMake: from PATH, else a standalone install, else the copy Visual Studio (or its Build Tools) brings along.
+function Find-CMake {
+    $onPath = Get-Command cmake -ErrorAction SilentlyContinue
+    if ($onPath) { return $onPath.Source }
+    $standalone = "C:\Program Files\CMake\bin\cmake.exe"
+    if (Test-Path $standalone) { return $standalone }
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        if ($vs) {
+            $bundled = Join-Path $vs "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+            if (Test-Path $bundled) { return $bundled }
+        }
     }
-    Invoke-Step "Node plugin" { npm.cmd run build }
-    Invoke-Step "Node demo" { npm.cmd run build:demo }
+    throw "CMake not found - install Visual Studio 2022 (or its Build Tools) with the C++ workload, or CMake itself."
 }
-finally {
-    Pop-Location
-}
+
+$cmake = Find-CMake
+Write-Host "Using $cmake"
+
+# The build reads this and skips copying itself into Stream Deck's Plugins folder; install.ps1 installs instead.
+$env:SYNC_TO_STREAMDECK = "0"
 
 $exeDir = Join-Path $root "audio-switcher-exe"
 $buildDir = Join-Path $exeDir "build"
 if (-not (Test-Path (Join-Path $buildDir "CMakeCache.txt"))) {
-    Invoke-Step "Configuring the exe plugin" { & $cmake -S $exeDir -B $buildDir }
+    Invoke-Step "Configuring" { & $cmake -S $exeDir -B $buildDir }
 }
-Invoke-Step "Exe plugin" { & $cmake --build $buildDir --config RelWithDebInfo --target install --parallel }
+Invoke-Step "Building ($Configuration)" { & $cmake --build $buildDir --config $Configuration --target install --parallel }
 
-if (-not $SkipPackage) {
-    Invoke-Step "Packaging into marketplace\" { & (Join-Path $root "marketplace\package.ps1") }
+if ($Package) {
+    # npx.cmd rather than plain npx: PowerShell would pick Node's npx.ps1 shim, which garbles arguments containing
+    # spaces. Node.js isn't always on PATH in a new shell after installing it (e.g. with winget).
+    if (-not (Get-Command npx.cmd -ErrorAction SilentlyContinue)) { $env:PATH = "C:\Program Files\nodejs;" + $env:PATH }
+    if (-not (Get-Command npx.cmd -ErrorAction SilentlyContinue)) { throw "npx not found - install Node.js to package." }
+    $plugin = Join-Path $root $pluginFolder
+    $dist = Join-Path $root "dist"
+    Invoke-Step "Packaging into dist\" {
+        npx.cmd --yes $streamDeckCli pack $plugin --output $dist --force --no-update-check
+    }
 }
 
-Write-Host "`nAll three plugins built. Install them into Stream Deck with install.ps1." -ForegroundColor Green
+Write-Host "`nBuilt $pluginFolder. Install it into Stream Deck with install.ps1." -ForegroundColor Green

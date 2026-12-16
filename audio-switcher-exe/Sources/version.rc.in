@@ -17,12 +17,12 @@ BEGIN
     BEGIN
         BLOCK "040904E4"
         BEGIN
-            VALUE "CompanyName",      "Morgan Scruggs\0"
-            VALUE "FileDescription",  "sdaudioswitchplus.exe\0"
+            VALUE "CompanyName",      "DannAberHardt\0"
+            VALUE "FileDescription",  "audiodeviceswitcher.exe\0"
             VALUE "FileVersion",      VER_FILEVERSION_STR
-            VALUE "LegalCopyright",   "\xa9 Morgan Scruggs\0"
-            VALUE "OriginalFilename", "sdaudioswitchplus.exe\0"
-            VALUE "ProductName",      "StreamDeck-AudioSwitcherPlus\0"
+            VALUE "LegalCopyright",   "\xa9 DannAberHardt, Morgan Scruggs, Fred Emmott\0"
+            VALUE "OriginalFilename", "audiodeviceswitcher.exe\0"
+            VALUE "ProductName",      "Audio Device Switcher\0"
             VALUE "ProductVersion",   VER_PRODUCTVERSION_STR
         END
     END

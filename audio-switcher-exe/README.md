@@ -1,6 +1,6 @@
-# Audio Switcher Plus (native/exe)
+# Audio Device Switcher (native/exe)
 
-The original, native C++ build of this plugin - see [the repo root README](../README.md) for how this compares to the [Node-based build](../audio-switcher-node/), and for the notes/thanks/license shared by both.
+The native C++ build of this plugin - see [the repo root README](../README.md) for where it comes from, and for the notes/thanks/license.
 
 It supports:
 
@@ -38,7 +38,7 @@ A device with nothing plugged in is skipped (with direction "Both", one with nei
 
 The key shows whichever of its devices is active, in that device's icon and color. While none is - Windows has another one, say - it shows its first device's icon, dimmed in its "Off" color. A device counts as active once it's the device for every role the key sets (with All, both the default and the communications device), and with direction "Both", once its output and its input both are.
 
-It used to be two actions, "Set Audio Device" (one device) and "Toggle Audio Device" (two). Keys made with either carry on as "Switch Audio Device", a Set key with its one device and a Toggle key with its two, under the UUIDs they were made with: Toggle's is the listed action's, and Set's is hidden from the actions list (`VisibleInActionsList: false` in the manifest). Their settings are converted as they're read, by the plugin and the property inspector alike. The code that converts settings saved by older versions has a file of its own in each: [`Sources/SettingsMigration.cpp`](Sources/SettingsMigration.cpp) here, `src/settings-migration.ts` in the Node plugin, and [`settings-migration.js`](../shared/propertyinspector/settings-migration.js) beside the property inspector. Stream Deck no longer flips a key's state when it's pressed (`DisableAutomaticStates`); the plugin draws the device the key shows.
+It used to be two actions, "Set Audio Device" (one device) and "Toggle Audio Device" (two). Keys made with either carry on as "Switch Audio Device", a Set key with its one device and a Toggle key with its two, under the UUIDs they were made with: Toggle's is the listed action's, and Set's is hidden from the actions list (`VisibleInActionsList: false` in the manifest). Their settings are converted as they're read, by the plugin and the property inspector alike. The code that converts settings saved by older versions has a file of its own in each: [`Sources/SettingsMigration.cpp`](Sources/SettingsMigration.cpp) here, and [`settings-migration.js`](../shared/propertyinspector/settings-migration.js) beside the property inspector. Stream Deck no longer flips a key's state when it's pressed (`DisableAutomaticStates`); the plugin draws the device the key shows.
 
 ## Custom Icons & Colors
 
@@ -60,34 +60,36 @@ Icon choices are picked up automatically from [`../shared/AudioDevicesIcons/`](.
 
 ## Audio Device Volume Dial
 
-A dial action for the Stream Deck +, laid out like Stream Deck's own volume dials (its built-in `$B1` layout) but with a larger icon ([`../shared/layouts/volume.json`](../shared/layouts/volume.json), copied in by both builds): the touchscreen shows an icon, the device's name, its volume as a percentage and a bar.
+A dial action for the Stream Deck +, laid out like Stream Deck's own volume dials (its built-in `$B1` layout) but with a larger icon ([`../shared/layouts/volume.json`](../shared/layouts/volume.json), copied in by the build): the touchscreen shows an icon, the device's name, its volume as a percentage and a bar.
 
 - It has no device of its own: it follows whichever device Windows has as the default (or, with the Communications role, the communications) output or input - with All, the default. So when a Switch Audio Device key switches devices, the dial switches with it.
 - Turning it changes the volume by 1 to 10% per click (5% by default, set with a slider), and unmutes, as Windows' volume keys do. Pressing the dial mutes and unmutes. While muted, the dial shows "Muted" in red, dims its icon and bar, and crosses the icon out with a red line.
-- It can switch devices too. Tapping its screen starts picking one: turning the dial then goes through the connected devices, starting from the current one, and tapping the screen again - or pressing the dial - switches to the one shown. While picking, the screen has a layout of its own ([`../shared/layouts/select-device.json`](../shared/layouts/select-device.json), copied in by both builds): the device's name centered across the top, in the same font as the volume screen's title, and its icon in the middle, the same size as on the volume screen, with the icons of the devices a turn either way would show to its left and right, and no volume bar. The icons are drawn together as one image, so after a turn they slide round into place (in about a fifth of a second) rather than jump there; a quick second turn carries on from wherever the slide had got to. Each device shows the icon picked for it (see [Device icons](#device-icons)), even on a dial with its own, which would make every device look alike. After 10 seconds without a turn or a tap, it goes back to the volume, switching nothing. The device becomes the device for the dial's role: with All (the default) both the default and the communications device, as for a key; with Default or Communications, just that one.
+- It can switch devices too. Tapping its screen starts picking one: turning the dial then goes through the connected devices, starting from the current one, and tapping the screen again - or pressing the dial - switches to the one shown. While picking, the screen has a layout of its own ([`../shared/layouts/select-device.json`](../shared/layouts/select-device.json), copied in by the build): the device's name centered across the top, in the same font as the volume screen's title, and its icon in the middle, the same size as on the volume screen, with the icons of the devices a turn either way would show to its left and right, and no volume bar. The icons are drawn together as one image, so after a turn they slide round into place (in about a fifth of a second) rather than jump there; a quick second turn carries on from wherever the slide had got to. Each device shows the icon picked for it (see [Device icons](#device-icons)), even on a dial with its own, which would make every device look alike. After 10 seconds without a turn or a tap, it goes back to the volume, switching nothing. The device becomes the device for the dial's role: with All (the default) both the default and the communications device, as for a key; with Default or Communications, just that one.
 - Devices you don't want to pick from can be left out with its settings' "Ignore" list, which grows as you pick devices from it (✕ takes one off again). Its "Hide disabled and unplugged devices" box, ticked by default as on a key, leaves unplugged devices out of the "Ignore" and "Icon for" lists. An ignored device is skipped while picking, and picking starts from the first one left if the device the dial follows is ignored. It's left out of the dial's "Icon for" list too. Devices are matched by name, as for device icons, so one Windows renumbers stays ignored. The dial still turns the volume of whichever device Windows is using, even an ignored one.
 - It also shows volume changes made elsewhere, such as with the keyboard's volume keys or Windows' volume flyout.
 - Its title shows either the device name (the interface name, such as "Realtek Audio" - the default) or the device type (the endpoint name, such as "Speakers"), without the "2- " Windows puts in front of a renumbered device. Its other settings pick the step and its icon. It shows the icon and color picked for the device it follows (see [Device icons](#device-icons)), or with "Override this dial device icons" or "Override this dial colors" ticked, an icon or a color of its own. The icon defaults to the speaker for outputs and the mic for inputs.
 
 The Stream Deck SDK this build uses passes dial turns on to the plugin, but not the press and tap events current Stream Deck versions send (it only knows the older press event they replaced), and has no newer version that does. So the build patches the fetched SDK to pass those on too: [`patch-streamdecksdk.cmake`](patch-streamdecksdk.cmake), run as its `PATCH_COMMAND` in [`StreamDeckSDK.cmake`](StreamDeckSDK.cmake).
 
-# Release 0.1.0
+# Code signing and Smart App Control
 
-This is the first release of Audio Switcher Plus as its own product, forked and rebranded from Fred Emmott's original Audio Switcher. The core device-switching logic is unchanged from the upstream project and has years of real-world use behind it; everything listed above under "(new)" - custom icons/colors, hiding disabled devices, hiding device type, and the "All" role - is new in this release and hasn't had the same amount of testing yet. If something regresses, [check the troubleshooting guide](TROUBLESHOOTING.md) or open an issue.
-
-**A note on Windows App Control:** this build is not yet code-signed. On Windows 11 systems with **Smart App Control** enabled (Settings > Privacy & security > Windows Security > App & browser control), an unsigned, newly-built executable like this one can be blocked from running entirely - Stream Deck will show the button, but the plugin itself never actually starts, so device lists stay empty and buttons never update. This isn't a bug in the plugin so much as a Windows security feature reacting to the lack of a signature; see [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for how to confirm it and your options, or use [the Node-based build](../audio-switcher-node/) instead, which was built specifically to avoid this. Proper code signing is planned for a future release.
-
-# Video Demo
-
-[![YouTube Demo Video](https://img.youtube.com/vi/Y5avo5WrwwM/0.jpg)](https://www.youtube.com/watch?v=Y5avo5WrwwM)
+This build is not code-signed. On Windows 11 systems with **Smart App Control** enabled (Settings > Privacy & security > Windows Security > App & browser control), an unsigned, newly-built executable like this one can be blocked from running entirely - Stream Deck will show the button, but the plugin itself never actually starts, so device lists stay empty and buttons never update. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for how to confirm it and your options. [`sign_target.cmake`](sign_target.cmake) already signs the exe after each build if `SIGNTOOL_KEY_ARGS` is set.
 
 # Installation
 
-Download the `com.morganscruggs.audioswitcherplus.streamDeckPlugin` file from [the releases page](https://github.com/morganscruggs/StreamDeck-AudioSwitcher/releases), and double-click it.
+Download the `com.dannaberhardt.audiodeviceswitcher.streamDeckPlugin` file from [the releases page](https://github.com/DannAberHardt/StreamDeck-Audio_Switcher_Plus/releases), and double-click it.
 
 # Building From Source
 
-Requires Visual Studio 2022 (with the "Desktop development with C++" workload) and CMake 3.28+ (the one bundled with current Visual Studio 2022 is fine). Windows only - see [the repo root README](../README.md).
+Requires Visual Studio 2022 or its Build Tools (with the "Desktop development with C++" workload) and CMake 3.28+ (the one bundled with current Visual Studio 2022 is fine - it isn't on PATH outside the "Developer PowerShell for VS 2022", but [`build-all.ps1`](../build-all.ps1) finds it). Windows only - see [the repo root README](../README.md).
+
+The simplest way is the script at the repo root, which also packages the plugin with `-Package`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build-all.ps1
+```
+
+By hand, from a "Developer PowerShell for VS 2022":
 
 ```powershell
 cd audio-switcher-exe
@@ -97,9 +99,9 @@ cmake ..
 cmake --build . --config RelWithDebInfo --target install --parallel
 ```
 
-This compiles `sdaudioswitchplus.exe` and installs it, along with the property inspector, icons, and manifest, into `../com.morganscruggs.audioswitcherplus.sdPlugin` at the repo root (the default `CMAKE_INSTALL_PREFIX`, set by `set_default_install_dir_to_repo_root()` in `StreamDeckSDK.cmake`). The install step then automatically mirrors that folder into `%APPDATA%\Elgato\StreamDeck\Plugins\com.morganscruggs.audioswitcherplus.sdPlugin` (`sync_install_to_streamdeck_plugin_dir()`, same file) - the same way [the Node build](../audio-switcher-node/)'s rollup config syncs its own output. Configure with `-DSYNC_TO_STREAMDECK=OFF` to skip that sync (CI does, and it's also handy for building while Stream Deck is running), or set the `SYNC_TO_STREAMDECK` environment variable to `0` to skip it for one build, as with the Node build ([`build-all.ps1`](../build-all.ps1) does this, leaving the install to [`install.ps1`](../install.ps1)). The `build/` directory can be reused for later builds; swap `RelWithDebInfo` for `Debug` to build that configuration instead.
+This compiles `audiodeviceswitcher.exe` and installs it, along with the property inspector, icons, and manifest, into `../com.dannaberhardt.audiodeviceswitcher.sdPlugin` at the repo root (the default `CMAKE_INSTALL_PREFIX`, set by `set_default_install_dir_to_repo_root()` in `StreamDeckSDK.cmake`). The install step then automatically mirrors that folder into `%APPDATA%\Elgato\StreamDeck\Plugins\com.dannaberhardt.audiodeviceswitcher.sdPlugin` (`sync_install_to_streamdeck_plugin_dir()`, same file). Configure with `-DSYNC_TO_STREAMDECK=OFF` to skip that sync (CI does, and it's also handy for building while Stream Deck is running), or set the `SYNC_TO_STREAMDECK` environment variable to `0` to skip it for one build ([`build-all.ps1`](../build-all.ps1) does this, leaving the install to [`install.ps1`](../install.ps1)). The `build/` directory can be reused for later builds; swap `RelWithDebInfo` for `Debug` to build that configuration instead.
 
-The version number comes from [`shared/VERSION`](../shared/VERSION), shared with the Node build, with `.0` appended as the fourth component that Stream Deck's manifest requires - always `0`, so a version's local and CI builds are numbered the same.
+The version number comes from [`shared/VERSION`](../shared/VERSION), with `.0` appended as the fourth component that Stream Deck's manifest requires - always `0`, so a version's local and CI builds are numbered the same.
 
 **Before rebuilding, fully quit Stream Deck** - its main process holds file handles inside the Plugins folder, and the install step's sync silently fails with a permission error otherwise (the build itself still succeeds). Relaunch it afterward to pick up the new build:
 

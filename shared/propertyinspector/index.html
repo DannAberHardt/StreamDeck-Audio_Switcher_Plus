@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>Audio Switcher Plus</title>
+  <title>Audio Device Switcher</title>
   <style>
     /* The panel's look, written by hand: no sdpi.css, no CDN, nothing to fetch to open it. */
     :root {
@@ -90,16 +90,6 @@
     .seg label:first-of-type { border-left: 0; }
     .seg label:first-of-type.hidden + input + label { border-left: 0; }
     .seg input:checked + label { background: #46617f; color: #eaf2fb; }
-
-    /* The demo's notes, styled like Multi Volume Controller's demo limit note (.app-limit-note there). */
-    .demo-note {
-      display: flex; align-items: flex-start; gap: 6px; padding: 6px 8px;
-      border: 1px solid #ff3b30; border-radius: 4px; background: rgba(255, 59, 48, 0.12);
-      color: #ff4d4d; font-size: 11px; font-weight: 600; line-height: 1.35;
-    }
-    .demo-note svg { flex: none; margin-top: 1px; }
-    .demo-note a { color: #ff4d4d; font-size: inherit; font-weight: inherit; }
-    #demoBanner { margin-bottom: 6px; }
 
     .check { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 3px; }
     .check input { accent-color: var(--accent); margin-top: 2px; }
@@ -197,21 +187,8 @@
 <body>
   <!-- Picks the image for a custom icon (see pickCustomIconFile). It stays in the page, outside anything that's redrawn. -->
   <input type="file" id="customIconFile" class="hidden" accept="image/*" onchange="receivedCustomIconFile();" />
-  <!-- The demo notes' alert icon, the same as Multi Volume Controller's. -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="demoAlert" viewBox="0 0 16 16">
-      <circle cx="8" cy="8" r="8" fill="#ff3b30" />
-      <rect x="7" y="3.5" width="2" height="6" rx="1" fill="#fff" />
-      <circle cx="8" cy="12" r="1.1" fill="#fff" />
-    </symbol>
-  </svg>
 
   <div class="hidden" id="mainWrapper">
-
-    <div class="demo-note hidden" id="demoBanner" role="note">
-      <svg width="14" height="14" aria-hidden="true"><use href="#demoAlert" /></svg>
-      <div><b>Demo version</b> - <span id="demoSwitchesLeft">10 of 10</span> device switches left on this <span id="demoControl">key</span>. The <a href="#" onclick="openFullVersion(event);">full version</a> has no limit.</div>
-    </div>
 
     <details open>
       <summary>Behavior</summary>
@@ -424,7 +401,7 @@
 
     <footer>
       <span id="version"></span>
-      <em><span id="pluginName">Audio Switcher Plus</span> by Morgan Scruggs · based on Fred Emmott's Audio Switcher</em>
+      <em><span id="pluginName">Audio Device Switcher</span> by DannAberHardt · based on Audio Switcher Plus by Morgan Scruggs and Fred Emmott's Audio Switcher</em>
     </footer>
   </div>
 
@@ -443,7 +420,6 @@
       // The volume dial has no devices of its own - it follows whichever Windows is using - so it has its own
       // section instead of the Device one, and its own settings (see saveDialSettings).
       isVolumeAction,
-      isDemo,
       inputDevices,
       outputDevices,
       availableIcons,
@@ -722,15 +698,6 @@
         const untaken = Array.from(selector.options).find(option => !taken.includes(option.value));
         if (untaken) selector.value = untaken.value;
       }
-    }
-
-    // The full version's Marketplace page, linked from the demo's note. The property inspector can't open a
-    // page itself, so it asks Stream Deck to open it in the browser.
-    const FULL_VERSION_URL = "https://marketplace.elgato.com/product/audio-switcher-plus-78785833-a69e-4d6b-93df-e553707ecc8a";
-
-    function openFullVersion(event) {
-      event.preventDefault();
-      send("openUrl", { url: FULL_VERSION_URL });
     }
 
     const STATE_LABEL = {
@@ -1484,33 +1451,6 @@
       saveSettings();
     }
 
-    // The demo has every feature, but each key (and each volume dial) only switches devices a few times - the plugin
-    // counts them in its settings ("demoSwitchesUsed", see useSwitch() in edition.ts) and shows the number left on
-    // the key, or on the dial's screen while a device is picked; its note here shows it too. The demo is Node-only,
-    // so the exe never reaches this.
-    const DEMO_SWITCHES_PER_KEY = 10;
-
-    function setupForEdition() {
-      if (!isDemo) return;
-      document.getElementById('demoControl').textContent = isVolumeAction ? 'dial' : 'key';
-      document.getElementById('demoBanner').classList.remove('hidden');
-      renderDemoSwitches();
-    }
-
-    function renderDemoSwitches() {
-      const left = Math.max(0, DEMO_SWITCHES_PER_KEY - (Number(settings.demoSwitchesUsed) || 0));
-      document.getElementById('demoSwitchesLeft').textContent = `${left} of ${DEMO_SWITCHES_PER_KEY}`;
-    }
-
-    // The plugin saves the key's count when it switches, so take that up - and only that, so it can't undo a
-    // change being made here - keeping this panel's later saves from writing back an older count.
-    function receivedSettings(message) {
-      const used = message.payload && message.payload.settings && message.payload.settings.demoSwitchesUsed;
-      if (!isDemo || used === undefined) return;
-      settings.demoSwitchesUsed = used;
-      renderDemoSwitches();
-    }
-
     window.connectElgatoStreamDeckSocket = function (port, inUUID, registerEvent, inInfo, inActionInfo) {
       piUUID = inUUID;
       const info = JSON.parse(inInfo);
@@ -1526,14 +1466,7 @@
       }
       setupForIcons();
       document.getElementById('version').textContent = info.plugin && info.plugin.version ? `v${info.plugin.version}` : '';
-      // The demo build's UUID ends in "-demo" ("...-node-demo"; there's no exe demo).
-      const pluginUUID = (info.plugin && info.plugin.uuid) || '';
-      isDemo = pluginUUID.endsWith("-demo");
-      const isExe = pluginUUID && !pluginUUID.includes("-node");
-      document.getElementById('pluginName').textContent =
-        `Audio Switcher Plus${isDemo ? ' Demo' : ''}${isExe ? ' (exe)' : ''}`;
       setupForAction();
-      setupForEdition();
 
       ws = new WebSocket(`ws://127.0.0.1:${port}`);
       ws.onopen = () => {
@@ -1547,7 +1480,6 @@
         const message = JSON.parse(event.data);
         if (message.event === "sendToPropertyInspector") receivedDataFromPlugin(message);
         else if (message.event === "didReceiveGlobalSettings") receivedGlobalSettings(message);
-        else if (message.event === "didReceiveSettings") receivedSettings(message);
       };
     };
 
