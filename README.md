@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File build-all.ps1
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-[`build-all.ps1`](build-all.ps1) builds the plugin into `com.dannaberhardt.audiodeviceswitcher.sdPlugin\` at the repo root (add `-Package` to also pack it into `dist\` as a `.streamDeckPlugin`). It never touches Stream Deck, which keeps running throughout. [`install.ps1`](install.ps1) then quits Stream Deck just long enough to copy the build into its Plugins folder, and starts it again - even if the copy fails. See [the exe README](audio-switcher-exe/README.md#building-from-source) for building by hand.
+[`build-all.ps1`](build-all.ps1) builds the plugin into `com.dannaberhardt.audiodeviceswitcher.sdPlugin\` at the repo root (add `-Package` to also pack it into `dist\` as a `.streamDeckPlugin`). It never touches Stream Deck, which keeps running throughout. [`install.ps1`](install.ps1) then quits Stream Deck (asking it to close, or asking you to quit it - never killing it, which can lose the global settings) just long enough to copy the build into its Plugins folder, and starts it again - even if the copy fails. See [the exe README](audio-switcher-exe/README.md#building-from-source) for building by hand.
 
 ## Moving keys over from Audio Switcher and Audio Switcher Plus
 

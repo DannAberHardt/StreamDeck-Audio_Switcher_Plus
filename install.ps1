@@ -37,9 +37,21 @@ foreach ($name in $plugins.Keys) {
 if ($built.Count -eq 0) { throw "Nothing has been built yet - run build-all.ps1 first." }
 
 Write-Host "`n== Installing into Stream Deck" -ForegroundColor Cyan
-Get-Process StreamDeck, audiodeviceswitcher -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-# Wait until it has really exited, since it only lets go of the Plugins folder then.
-for ($i = 0; $i -lt 20 -and (Get-Process StreamDeck -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+# Stream Deck must quit on its own, never be killed: it writes the plugins' global settings (a key in Credential
+# Manager, the encrypted settings in the registry) at different times, and killing it in between leaves them
+# unreadable - every picked icon is lost. So it's asked to close, and if it doesn't, you're asked to quit it.
+if (Get-Process StreamDeck -ErrorAction SilentlyContinue) {
+    & taskkill.exe /IM StreamDeck.exe 2>&1 | Out-Null
+    for ($i = 0; $i -lt 30 -and (Get-Process StreamDeck -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+    if (Get-Process StreamDeck -ErrorAction SilentlyContinue) {
+        Write-Host "  Quit Stream Deck now (tray icon -> Quit Stream Deck) - waiting up to 2 minutes..." -ForegroundColor Yellow
+        for ($i = 0; $i -lt 240 -and (Get-Process StreamDeck -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+        if (Get-Process StreamDeck -ErrorAction SilentlyContinue) { throw "Stream Deck is still running - quit it and run install.ps1 again." }
+    }
+}
+# The plugin's own process may outlive Stream Deck for a moment; it holds no settings, so it may be stopped.
+Get-Process audiodeviceswitcher -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 500
 try {
     foreach ($name in $built) {
         $installed = Join-Path $pluginsDir $name

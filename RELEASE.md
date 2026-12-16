@@ -29,7 +29,7 @@ The packaging step prints `Version: X.Y.Z.0`. Check it shows the new version. If
 
 ## 5. Test on Stream Deck
 
-- Install the plugin. This closes Stream Deck, copies it in and starts it again:
+- Install the plugin. This asks Stream Deck to quit (or you to quit it), copies it in and starts it again:
 
   ```powershell
   powershell -ExecutionPolicy Bypass -File install.ps1

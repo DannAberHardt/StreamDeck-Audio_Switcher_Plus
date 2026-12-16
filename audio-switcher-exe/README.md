@@ -107,11 +107,10 @@ This compiles `audiodeviceswitcher.exe` and installs it, along with the property
 
 The version number comes from [`shared/VERSION`](../shared/VERSION), with `.0` appended as the fourth component that Stream Deck's manifest requires - always `0`, so a version's local and CI builds are numbered the same.
 
-**Before rebuilding, fully quit Stream Deck** - its main process holds file handles inside the Plugins folder, and the install step's sync silently fails with a permission error otherwise (the build itself still succeeds). Relaunch it afterward to pick up the new build:
+**Before rebuilding, fully quit Stream Deck** (tray icon -> Quit Stream Deck - don't kill it: killing it can leave the plugins' global settings unreadable, losing every picked icon) - its main process holds file handles inside the Plugins folder, and the install step's sync silently fails with a permission error otherwise (the build itself still succeeds). Relaunch it afterward to pick up the new build:
 
 ```powershell
-Stop-Process -Name "StreamDeck" -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 2
+# Quit Stream Deck from its tray icon first.
 cmake --build . --config RelWithDebInfo --target install --parallel
 Start-Process "C:\Program Files\Elgato\StreamDeck\StreamDeck.exe"
 ```
